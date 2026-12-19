@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.12.8] - 2026-12-19
+
+- **why:** Bring the dev dependencies and CI onto current versions, and resync the generated footer, which lagged one release behind
+- **model:** kompis/qwen4-35b-a3b-ud-q4_k_xl
+- **tags:** dependencies, ci, node
+
+### Changed
+
+- Bumped `jsdom` 29.1.1 → 31.2.0 and `prettier` 3.9.6 → 3.10.2 (exact pins). These are the latest installable in the dev environment's package snapshot: 31.3.0 and 3.10.3 postdate the 2026-12-12 cutoff. The jsdom major moves transitive `undici` to 8.14.1; `npm audit` reports 0 vulnerabilities and the 100-test suite passes
+- Bumped GitHub Actions pins: `setup-node` v7.0.0 → v7.2.0 in both workflows, `upload-pages-artifact` v5.0.0 → v5.0.1, `deploy-pages` v5.0.0 → v5.0.1; `checkout` and `configure-pages` were already current
+- Switched both workflows from Node 22 to Node 26, the current LTS, which matches the dev environment; `CONTRIBUTING.md` updated to match
+
+### Fixed
+
+- Regenerated `src/index.html`: the footer version lagged one release behind (it read 0.12.6 at the 0.12.7 release). It now reads 0.12.8; the footer tracks `VERSION` at build time, so a release commit must include the rebuilt artifact
+
 ## [0.12.7] - 2026-12-19
 
 - **why:** Clear the 6 Dependabot alerts GitHub flagged on the default branch (5 high, 1 moderate) by patching the vulnerable transitive dependencies
