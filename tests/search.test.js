@@ -628,9 +628,9 @@ test("re-applying the same query yields the same document state", async () => {
 
 // --- pure matcher without a DOM ----------------------------------------------
 
-test("buildMatcher works on a synthetic capture with no DOM reads", () => {
-  const match = buildMatcher();
-  const capture = {
+/** Synthetic capture for the pure-matcher tests: no DOM reads required. */
+function syntheticCapture() {
+  return {
     sections: [
       {
         element: null,
@@ -652,6 +652,11 @@ test("buildMatcher works on a synthetic capture with no DOM reads", () => {
       },
     ],
   };
+}
+
+test("buildMatcher works on a synthetic capture with no DOM reads", () => {
+  const match = buildMatcher();
+  const capture = syntheticCapture();
 
   const plan = match("grønnsaker", capture);
   assert.equal(plan.sections[0].hidden, false);
@@ -665,4 +670,20 @@ test("buildMatcher works on a synthetic capture with no DOM reads", () => {
   assert.equal(none.sections[0].columns[0].items[0].hidden, true);
   assert.equal(none.sections[0].columns[0].items[1].hidden, true);
   assert.equal(none.sections[0].columns[0].empty, true);
+});
+
+test("the matcher cache stays bounded; results survive cache overflow", () => {
+  const capture = syntheticCapture();
+  const match = buildMatcher();
+
+  // Push far more distinct queries than the cache cap (RULES §14), then
+  // confirm a matching query still produces exactly the plan a fresh
+  // matcher produces.
+  for (let i = 0; i < 200; i++) match(`bær-${i}`, capture);
+
+  const overflowed = match("grønnsaker", capture);
+  const fresh = buildMatcher()("grønnsaker", capture);
+  assert.deepEqual(overflowed, fresh);
+  assert.equal(overflowed.sections[0].hidden, false);
+  assert.ok(overflowed.sections[0].heading.html.includes("marker"));
 });

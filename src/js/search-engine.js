@@ -1,13 +1,20 @@
-// note-popover.js — (i) affordance on items with a reasoning note.
-// Show the note on hover; on a mouse move away (or clicking outside) close it.
-// A click "pins" the note open; clicking outside unpins and closes it.
-//
-// Accepts an optional document parameter for testability; when called
-// without arguments it wires itself on the current document (BLUEPRINT §7.5).
+/**
+ * search-engine.js — the pure search matcher (BLUEPRINT §7.2, §8).
+ *
+ * Query + captured content in, visibility/highlight plan out: no DOM
+ * reads and no side effects outside the module. Compiled regexes are
+ * memoized per query under a size cap; the cache clears on overflow and
+ * when the query goes empty, so it can never grow without bound
+ * (RULES §14). The capture and the executor live in their own modules.
+ */
 
 const ESCAPE_REGEX = /[.*+?^${}()|[\]\\]/g;
 const MARKER_CLASS = "marker";
 const HIGHLIGHT_CLASS = "item-highlight";
+// Hard cap on memoized queries (RULES §14: bounded caches). Recompiling a
+// regex is cheap; clearing on overflow trades a recompile for a guaranteed
+// bound, and matching results are identical either way.
+const MAX_CACHED_QUERIES = 50;
 
 /** Lowercases and trims the raw input value (§7.2 rule 1). */
 export function normalizeQuery(value) {
@@ -22,8 +29,9 @@ function escapeRegExp(term) {
 /**
  * Builds the pure matcher: (query, capture) => visibility/highlight plan.
  *
- * Regex results are cached by query string so repeated identical queries
- * skip recompilation.
+ * Compiled regexes are memoized by query string so repeated identical
+ * queries skip recompilation; the memo stays bounded (RULES §14) by
+ * clearing on overflow and when the query goes empty.
  */
 export function buildMatcher() {
   const cache = new Map();
@@ -39,6 +47,9 @@ export function buildMatcher() {
         markupRegex = cached.markup;
         itemRegex = cached.item;
       } else {
+        // Bound the cache (RULES §14): drop all entries on overflow rather
+        // than grow without limit; results are unaffected.
+        if (cache.size >= MAX_CACHED_QUERIES) cache.clear();
         markupRegex = new RegExp(`(${escapeRegExp(q)})(?![^<]*>)`, "gi");
         itemRegex = new RegExp(`(${escapeRegExp(q)})`, "gi");
         cache.set(q, { markup: markupRegex, item: itemRegex });
