@@ -26,10 +26,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -54,6 +51,21 @@ jobs:
         with:
           # src/ becomes the site root; index.html must be at its root.
           path: src
+
+  # The artifact storage can lag the upload: a same-job deploy-pages
+  # query seconds after the upload intermittently reports "No artifacts
+  # named github-pages" even though the artifact exists
+  # (actions/deploy-pages#458). The separate deploy job starts only
+  # after the build job finishes, giving the registration time to
+  # propagate. To recover a failed deploy, re-run the failed job only:
+  # it re-runs the deploy step alone, against the uploaded artifact.
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5.0.1
