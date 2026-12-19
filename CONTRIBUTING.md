@@ -16,7 +16,7 @@ Read these first:
 
 ## Requirements
 
-- Node.js ≥ 20 (the build uses `import.meta.dirname`; CI runs Node 22).
+- Node.js ≥ 20 (the build uses `import.meta.dirname`; CI runs Node 26).
 - npm with the committed lockfile.
 
 ## Setup
