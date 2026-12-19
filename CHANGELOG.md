@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.12.6] - 2026-12-19
+
+- **why:** Close the rules-compliance audit: split oversized files, bound caches, add CI, and separate developer documentation from user documentation
+- **model:** kompis/qwen4-35b-a3b-ud-q4_k_xl
+- **tags:** compliance, refactoring, ci, docs
+
+### Added
+
+- `.github/workflows/ci.yml`: CI workflow — npm test, prettier check, and CODEBASE sync verification on pushes to main and pull requests
+- `CONTRIBUTING.md`: developer guide — setup, build, tests, every script with usage, CI/CD, and conventions
+- `src/css/page-frame.css`: masthead, halftone decorations, and footer, split from `components.css` (377 → 239 lines)
+- `scripts/build/lib/render-sections.js` and `scripts/build/lib/escape.js`: section renderer and shared escapers, split from `render-html.js` (312 → 137 lines)
+
+### Changed
+
+- `README.md` is now user documentation only; the development sections moved to `CONTRIBUTING.md`
+- Renamed `scripts/verify_codebase_sync.sh` to `scripts/verify-codebase-sync.sh` (kebab-case); `package.json` updated
+- Bounded the search matcher's regex memo (50 queries, cleared on overflow); `text-scale.js` writes through a `persist()` helper — no empty catch, no hardcoded title fallback
+- `BLUEPRINT.md` records the SVG-only icon set (deviation 21); icon claims corrected in `BLUEPRINT.md` §9.1/§9.6 and `CODEBASE.md`
+
+### Fixed
+
+- `src/js/search-engine.js`: file header described `note-popover.js` (copy-paste error)
+
 ## [0.12.5] - 2026-08-06
 
 - **why:** Analyze and fix all JavaScript issues: split the 372-line search module into four focused files, add note-popover test coverage, remove hardcoded user-facing strings from the build step, and improve runtime performance and robustness
