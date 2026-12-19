@@ -11,7 +11,7 @@
     "verify:sync": "bash scripts/verify-codebase-sync.sh"
   },
   "devDependencies": {
-    "jsdom": "29.1.1",
-    "prettier": "3.9.6"
+    "jsdom": "31.2.0",
+    "prettier": "3.10.2"
   }
 }
