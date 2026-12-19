@@ -12,5 +12,4 @@ set with `note`. Status reports and implemented-outcome records map to
 `fact`; implementation gotchas and recurring approaches map to `pattern`;
 genuine user decisions stay `decision` (and `preference` for user
 preferences). Importance: `high` only for entries still constraining
-future work or with high reverse cost. Full report:
-`tasks/done/2026-08-05-memory-audit.md`.
+future work or with high reverse cost.

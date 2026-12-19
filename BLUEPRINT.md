@@ -45,9 +45,9 @@ Provide a static, dependency-free single-page app that:
   the oldest→newest merge rules (§6.3), the derived change markers for
   items present in the newest release (§6.6), and the developer-time build
   step that generates the page.
-- Installability: manifest, raster icons derived from the favicon glyph,
-  and a cache-free service worker — the page is installable as a PWA
-  without any caching behavior (§9.6).
+- Installability: manifest, SVG icons derived from the favicon glyph
+  (deviation 21), and a cache-free service worker — the page is
+  installable as a PWA without any caching behavior (§9.6).
 - Automated tests for the search engine, the text-size toggle, the content
   pipeline, and content parity.
 
@@ -740,16 +740,17 @@ A single document (`src/index.html`). It must:
 - Render the full page content with scripts disabled (search and the
   text-size toggle degrade to inert; all content and layout must be
   intact).
-- Load the stylesheet set — tokens, base, layout, components, roles,
-  utilities — and the module scripts (search, text-scale, note-popover,
-  and the installability module that registers the cache-free service
-  worker, §9.6) at the end of the body.
+- Load the stylesheet set — tokens, base, layout, components,
+  page-frame, roles, utilities — and the module scripts (search,
+  text-scale, note-popover, and the installability module that registers
+  the cache-free service worker, §9.6) at the end of the body.
 - Declare the search input with `autocomplete="off"` (boot always clears
   it, see §7.1).
 - Declare the favicon: a vector icon carrying the 🥗 emoji glyph scaled to
-  fill the icon canvas (system-rendered, like the icon set of §9.2), plus
-  a fixed 32 px raster fallback for browsers without vector-favicon
-  support.
+  fill the icon canvas (system-rendered, like the icon set of §9.2). The
+  same SVG glyph document serves the manifest and apple-touch icons;
+  there is no raster fallback — every target browser renders SVG
+  favicons (deviation 21).
 - Declare the installability metadata: the manifest link, the theme color,
   and the 180 px apple-touch icon (§9.6).
 - Require no network at all: no remote assets (fonts are the platform's
@@ -839,13 +840,14 @@ document of the rest of this spec.
   (so the app works both at a site root and under a project subpath),
   `display: standalone`, background color equal to the page background,
   theme color equal to the masthead accent red. The icon list holds the
-  192 px and 512 px raster icons.
-- **Icons**: raster renderings of the favicon glyph (the same filled-canvas
-  🥗 rendering as §9.1) at 192 px and 512 px for the manifest, plus a
-  180 px apple-touch icon for iOS home screens. All three have an opaque
-  white background (the page background), so no platform applies its own
-  background. They are produced once at development time from the vector
-  favicon; the build step never generates them.
+  192 px and 512 px SVG icons.
+- **Icons**: SVG renderings of the favicon glyph — the same 64 × 64
+  viewBox document (the filled-canvas 🥗 of §9.1) reused under the
+  size-specific names the manifest and the apple-touch link declare; the
+  vector scales to any display size, so one glyph file serves every
+  slot, and the background is transparent (deviation 21). They are
+  produced once at development time from the vector favicon; the build
+  step never generates them.
 - **Service worker**: registered with no caching behavior. Install and
   activate pass through, and the fetch listener never intercepts a
   request — every request goes to the network exactly as without the
@@ -1033,6 +1035,14 @@ notes record the decision and its rationale.
     still goes to the network. No offline behavior, no app shell, no
     storage beyond the existing text-scale local-storage key (§9.6).
     Requested 2026-08-05 (user: "do not make a cache system").
+21. The icon set is SVG-only: the favicon, both manifest icons, and the
+    apple-touch icon are the same filled-canvas 🥗 glyph document, reused
+    under size-specific names with declared sizes (the vector scales; the
+    declarations communicate intent). The earlier raster set (32/180/192/512
+    px PNGs with an opaque white background) was replaced by user decision
+    on 2026-08-05 ("replace PNG icons with SVG salad bowl emoji"): every
+    target browser renders SVG favicons, so the raster fallback and the
+    background plate were dropped (§9.1, §9.6).
 
 ### 12.3 Negative contracts
 
@@ -1050,14 +1060,14 @@ The automated suites run with `npm test` (Node's built-in `node --test`).
 The table lists the contract each test file guards; the concrete cases
 live in `CODEBASE.md` §5.4 and in the test files themselves.
 
-| Test file                  | Contract level                                                                                                                                                                                                                                                                                                                      |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `tests/search.test.js`     | search engine (§7.1–§7.3, §7.5): normalization, matching (article + note), highlighting, visibility transitions, narrow empty-column collapse, note-button matched state, clear/Escape, debounce, scroll blur                                                                                                                       |
-| `tests/text-scale.test.js` | text-size toggle (§7.4): cycle, attribute application, persistence and fallbacks, independence from search                                                                                                                                                                                                                          |
-| `tests/content.test.js`    | content inventory (§6.5, §12.1): 11 sections in order, per-column counts (total 510), canonical spellings verbatim                                                                                                                                                                                                                  |
-| `tests/build.test.js`      | build pipeline (§6, §14): generated inventory, change-marker counts (29 new, 31 moved, 1 updated), stylesheet/script references, installability metadata (§9.6: manifest link, theme color, apple-touch icon, worker registration, manifest icons and their raster dimensions), note-button contract (§4.6), bullet tooltips (§6.7) |
-| `tests/merge.test.js`      | release merge and markers (§6.3, §6.6, §6.7): release ordering, inheritance and clears, `visible`, note prepend, marker classification, `changedFrom`, `releaseDate`                                                                                                                                                                |
-| `tests/styles.test.js`     | stylesheet contracts (§4.1, §4.3, §5.6, §7.4): sub-title one-line rule and narrow steps, text-scale tokens, no sub-group separators, role-tint ownership, empty-column collapse scoping, marker tokens                                                                                                                              |
+| Test file                  | Contract level                                                                                                                                                                                                                                                                                                                                     |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tests/search.test.js`     | search engine (§7.1–§7.3, §7.5): normalization, matching (article + note), highlighting, visibility transitions, narrow empty-column collapse, note-button matched state, clear/Escape, debounce, scroll blur                                                                                                                                      |
+| `tests/text-scale.test.js` | text-size toggle (§7.4): cycle, attribute application, persistence and fallbacks, independence from search                                                                                                                                                                                                                                         |
+| `tests/content.test.js`    | content inventory (§6.5, §12.1): 11 sections in order, per-column counts (total 510), canonical spellings verbatim                                                                                                                                                                                                                                 |
+| `tests/build.test.js`      | build pipeline (§6, §14): generated inventory, change-marker counts (29 new, 31 moved, 1 updated), stylesheet/script references, installability metadata (§9.6: manifest link, theme color, apple-touch icon, worker registration, manifest SVG icon entries — type, declared sizes, purpose), note-button contract (§4.6), bullet tooltips (§6.7) |
+| `tests/merge.test.js`      | release merge and markers (§6.3, §6.6, §6.7): release ordering, inheritance and clears, `visible`, note prepend, marker classification, `changedFrom`, `releaseDate`                                                                                                                                                                               |
+| `tests/styles.test.js`     | stylesheet contracts (§4.1, §4.3, §5.6, §7.4): sub-title one-line rule and narrow steps, text-scale tokens, no sub-group separators, role-tint ownership, empty-column collapse scoping, marker tokens                                                                                                                                             |
 
 Full-browser verification runs with Playwright (available in this
 environment): render `src/index.html` at 375 / 768 / 1024 / 1280 px and
@@ -1081,9 +1091,12 @@ The stylesheet layer structure (physical files mapped in `CODEBASE.md`):
    the configurable default (from `page.markers`, §4.7) plus the
    `data-change` marker swap (§4.7, §6.6).
 4. Layout: page shell, container, grid system, sticky behavior.
-5. Components: masthead, search widget, labels, banners, headings, columns,
-   lists, sub-groups, note affordance, decorations, footer.
-6. Utilities: responsive toggles (mobile-only, wide-only), hidden state,
+5. Components: search widget, labels, banners, headings, columns,
+   lists, sub-groups, note affordance.
+6. Page frame: masthead, halftone decorations, footer — the page's
+   static outer furniture, split from the component layer so every
+   stylesheet file stays small enough for one focused responsibility.
+7. Utilities: responsive toggles (mobile-only, wide-only), hidden state,
    search marker styling.
 
 Rules: mobile-first authoring; no duplicated declarations across layers;
