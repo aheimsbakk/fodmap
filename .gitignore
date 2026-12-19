@@ -7,3 +7,8 @@ venv/
 .playwright-cli/
 # Scratch and temporary verification output (screenshots, ad-hoc scripts).
 tmp/
+# Agent workflow files (todo.txt skill).
+todo.txt
+done.txt
+# Completed task records from agent workflows: kept locally, not versioned.
+tasks/

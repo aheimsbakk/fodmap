@@ -8,6 +8,7 @@
 
 ## General Constraints
 
+- **CI/CD:** GitHub Actions workflows are allowed under `.github/workflows/` (CI checks and the Pages deploy).
 - **Commits:** Conventional Commits (`<type>(<scope>): <summary>`). Use `docs(sync):` for documentation updates.
 
 ## Blueprint Generation (Architecture)
@@ -34,5 +35,5 @@ Map abstract architecture to concrete physical files.
 
 - **Trigger:** Code changes altering system goals, hierarchy, state, or directory structure.
 - **Action:** Update Blueprint architecture/contracts and Codebase repository maps/paths. Remove orphaned paths.
-- **Verification:** Execute `scripts/verify_codebase_sync.sh` to validate `CODEBASE.md` physical paths.
+- **Verification:** Execute `scripts/verify-codebase-sync.sh` to validate `CODEBASE.md` physical paths.
 - **Requirement:** Synchronization commits must precede final feature/fix commits.
