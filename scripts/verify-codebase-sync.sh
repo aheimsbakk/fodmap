@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# verify_codebase_sync.sh — verify that every physical path listed in
+# verify-codebase-sync.sh — verify that every physical path listed in
 # CODEBASE.md section 1 exists on disk.
 #
 # Usage:
-#   ./scripts/verify_codebase_sync.sh
+#   ./scripts/verify-codebase-sync.sh
 #
 # Exit codes:
 #   0  all paths exist
