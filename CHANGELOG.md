@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.12.7] - 2026-12-19
+
+- **why:** Clear the 6 Dependabot alerts GitHub flagged on the default branch (5 high, 1 moderate) by patching the vulnerable transitive dependencies
+- **model:** kompis/qwen4-35b-a3b-ud-q4_k_xl
+- **tags:** security, dependencies, lockfile
+
+### Security
+
+- Patch `undici` 7.29.0 → 7.30.5 (advisories: denial of service, TLS certificate-validation bypass, cross-user cookie disclosure, cache poisoning) and `source-map-js` 1.2.1 → 1.3.0 (event-loop denial of service, GHSA-68fv-2mgg-jv7q); both entered through `jsdom@29.1.1`
+- Lockfile-only change via `npm audit fix`: the `package.json` exact pins are unchanged; `npm audit` reports 0 vulnerabilities and the 100-test suite passes
+
 ## [0.12.6] - 2026-12-19
 
 - **why:** Close the rules-compliance audit: split oversized files, bound caches, add CI, and separate developer documentation from user documentation
