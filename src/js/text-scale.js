@@ -45,13 +45,26 @@ export function initTextScale(document, storage = null) {
 
   const button = document.getElementById("text-scale-toggle");
   // The title template comes from the build step (data-scale-title), so
-  // the script never hardcodes user-facing text. Fallback to a literal
-  // if the attribute is missing (e.g. hand-authored page).
-  const titleTemplate =
-    button?.dataset.scaleTitle || "Tekststørrelse: {{level}} %";
+  // the script never hardcodes user-facing text; without the attribute
+  // the button simply carries no title.
+  const titleTemplate = button?.dataset.scaleTitle || "";
   function apply(level) {
     document.documentElement.dataset.textScale = level;
-    if (button) button.title = titleTemplate.replace("{{level}}", level);
+    if (button && titleTemplate) {
+      button.title = titleTemplate.replace("{{level}}", level);
+    }
+  }
+
+  // Writes the level to storage and reports whether it persisted. A false
+  // result is the documented session-only degradation (BLUEPRINT §7.4,
+  // §10): the level applies now, the choice is just not remembered.
+  function persist(value) {
+    try {
+      store.setItem(STORAGE_KEY, value);
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   let level = restoreLevel();
@@ -61,11 +74,7 @@ export function initTextScale(document, storage = null) {
   button.addEventListener("click", () => {
     level = LEVELS[(LEVELS.indexOf(level) + 1) % LEVELS.length];
     apply(level);
-    try {
-      store.setItem(STORAGE_KEY, level);
-    } catch {
-      // Session-only: the level applies now but is not remembered.
-    }
+    persist(level);
   });
 
   return level;
