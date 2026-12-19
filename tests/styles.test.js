@@ -15,6 +15,11 @@ const COMPONENTS_CSS = readFileSync(
   "utf8",
 );
 
+const PAGE_FRAME_CSS = readFileSync(
+  new URL("../src/css/page-frame.css", import.meta.url),
+  "utf8",
+);
+
 const TOKENS_CSS = readFileSync(
   new URL("../src/css/tokens.css", import.meta.url),
   "utf8",
@@ -73,6 +78,10 @@ const RULES = parseRules(COMPONENTS_CSS);
 const MEDIA_RULES = RULES.filter((r) => r.selector.startsWith("@media"));
 const BASE_RULES = RULES.filter((r) => !r.selector.startsWith("@media"));
 
+const FRAME_RULES = parseRules(PAGE_FRAME_CSS);
+const FRAME_MEDIA = FRAME_RULES.filter((r) => r.selector.startsWith("@media"));
+const FRAME_BASE = FRAME_RULES.filter((r) => !r.selector.startsWith("@media"));
+
 const TOKEN_RULES = parseRules(TOKENS_CSS);
 const TOKEN_ROOT = TOKEN_RULES.find((r) => r.selector === ":root").declarations;
 
@@ -111,13 +120,13 @@ const LAYOUT_BASE = LAYOUT_RULES.filter(
   (r) => !r.selector.startsWith("@media"),
 );
 
-function declarationsFor(selector) {
-  const rule = BASE_RULES.find((r) => r.selector === selector);
+function declarationsFor(selector, rules = BASE_RULES) {
+  const rule = rules.find((r) => r.selector === selector);
   return rule ? rule.declarations : "";
 }
 
 test("sub-title stays on one line at every viewport width", () => {
-  const declarations = declarationsFor(".sub-title");
+  const declarations = declarationsFor(".sub-title", FRAME_BASE);
   // Allow comments between declarations, e.g. a why-comment above the rule.
   const preamble = String.raw`(?:^|;)(?:\s|/\*[\s\S]*?\*/)*`;
   assert.match(
@@ -128,7 +137,7 @@ test("sub-title stays on one line at every viewport width", () => {
 });
 
 test("sub-title size steps down on narrow viewports so the line fits", () => {
-  const blocks = MEDIA_RULES.filter((r) =>
+  const blocks = FRAME_MEDIA.filter((r) =>
     r.declarations.includes(".sub-title"),
   );
   assert.ok(
@@ -292,34 +301,37 @@ test("columns are tinted by role selector in the generated role layer", () => {
 test("hand-authored layers restate no role or section colors", () => {
   // Migration leftovers that duplicate the generated roles.css are dead
   // code: the transliterated legend-* classes and [data-role] rules in
-  // components.css match nothing or are overridden by the generated layer
-  // (deviation 1/13). The --color-spis-*/--color-unnga-border tokens and
-  // the duplicate --tint-* tokens were removed with them.
-  assert.doesNotMatch(
-    COMPONENTS_CSS,
-    /\.legend-spis|\.legend-begrens|\.legend-unnga/,
-    "legend cell colors belong to the generated role layer",
-  );
-  assert.doesNotMatch(
-    COMPONENTS_CSS,
-    /\.content-col\[data-role=/,
-    "column tint rules belong to the generated role layer",
-  );
-  assert.doesNotMatch(
-    COMPONENTS_CSS,
-    /\.category-heading\[data-category=/,
-    "section heading colors belong to the generated role layer",
-  );
-  assert.doesNotMatch(
-    COMPONENTS_CSS,
-    /--color-spis-|--color-begrens-|--color-unnga-ink|--color-unnga-border/,
-    "role colors are sourced from --role-* tokens only",
-  );
-  assert.doesNotMatch(
-    COMPONENTS_CSS,
-    /--tint-/,
-    "components.css must not reference the removed --tint-* tokens",
-  );
+  // the hand-authored layers match nothing or are overridden by the
+  // generated layer (deviation 1/13). The --color-spis-*/--color-unnga-
+  // border tokens and the duplicate --tint-* tokens were removed with
+  // them.
+  for (const css of [COMPONENTS_CSS, PAGE_FRAME_CSS]) {
+    assert.doesNotMatch(
+      css,
+      /\.legend-spis|\.legend-begrens|\.legend-unnga/,
+      "legend cell colors belong to the generated role layer",
+    );
+    assert.doesNotMatch(
+      css,
+      /\.content-col\[data-role=/,
+      "column tint rules belong to the generated role layer",
+    );
+    assert.doesNotMatch(
+      css,
+      /\.category-heading\[data-category=/,
+      "section heading colors belong to the generated role layer",
+    );
+    assert.doesNotMatch(
+      css,
+      /--color-spis-|--color-begrens-|--color-unnga-ink|--color-unnga-border/,
+      "role colors are sourced from --role-* tokens only",
+    );
+    assert.doesNotMatch(
+      css,
+      /--tint-/,
+      "hand-authored layers must not reference the removed --tint-* tokens",
+    );
+  }
   assert.doesNotMatch(
     TOKEN_ROOT,
     /--tint-/,

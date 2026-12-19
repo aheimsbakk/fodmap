@@ -38,12 +38,13 @@ test("the newest release renders change markers: 29 new, 31 moved, 1 updated (§
   assert.equal(markerCount("updated"), 1);
 });
 
-test("renders the six stylesheet layers and four module scripts", () => {
+test("renders the seven stylesheet layers and four module scripts", () => {
   for (const href of [
     "css/tokens.css",
     "css/base.css",
     "css/layout.css",
     "css/components.css",
+    "css/page-frame.css",
     "css/roles.css",
     "css/utilities.css",
   ]) {
